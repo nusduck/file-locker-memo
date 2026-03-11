@@ -24,15 +24,21 @@ Minimum required settings:
 ```env
 APP_PASSWORD=replace-with-a-real-password
 PORT=3000
+# Optional: serve the app under a subpath instead of /
+BASE_PATH=
 ```
 
 Notes:
 - `APP_PASSWORD` is the shared login password for the app. Do not leave it as `changeme`.
 - `PORT` defaults to `3000` if omitted, but keeping it explicit in `.env` is clearer for service setup.
+- `BASE_PATH` defaults to empty (`''`), which serves the app at `/`.
+- For reverse-proxy subpath deployments like `https://cloud.kygoho.win/kits`, set `BASE_PATH=/kits`.
+- The app now mounts routes, static assets, auth endpoints, API endpoints, and download links under that prefix automatically.
 
 ## Port used
 - Default listen port: `3000`
-- Local URL: `http://127.0.0.1:3000` or `http://localhost:3000`
+- Local root URL: `http://127.0.0.1:3000` or `http://localhost:3000`
+- Local subpath URL when `BASE_PATH=/kits`: `http://127.0.0.1:3000/kits`
 
 ## Persistent data paths
 The app writes persistent state inside the project directory:

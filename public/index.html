@@ -4,9 +4,17 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>File Locker Memo</title>
+    <script>
+      window.__APP_CONFIG__ = window.__APP_CONFIG__ || { basePath: '' };
+      window.appPath = function appPath(pathname) {
+        const basePath = String(window.__APP_CONFIG__.basePath || '').replace(/\/+$/, '');
+        const normalized = String(pathname || '/').startsWith('/') ? String(pathname || '/') : `/${String(pathname || '/')}`;
+        return basePath ? `${basePath}${normalized}` : normalized;
+      };
+    </script>
     <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
     <link rel="stylesheet" href="/static/styles.css" />
-    <link rel="stylesheet" href="/static/vendor/highlight/styles/github-dark.min.css" />
+    <link rel="stylesheet" href="/vendor/highlight/styles/github-dark.min.css" />
   </head>
   <body>
     <div id="app">
@@ -258,7 +266,7 @@
       </section>
     </div>
 
-    <script src="/static/vendor/marked/lib/marked.umd.js"></script>
+    <script src="/vendor/marked/lib/marked.umd.js"></script>
     <script type="module" src="/static/vendor/highlight.mjs"></script>
     <script src="/static/app.js"></script>
   </body>

@@ -13,6 +13,13 @@ const SNIPPET_LANGUAGE_OPTIONS = [
   'xml',
 ];
 
+const BASE_PATH = String(window.__APP_CONFIG__?.basePath || '').replace(/\/+$/, '');
+const appPath = (pathname = '/') => {
+  const normalized = String(pathname || '/').startsWith('/') ? String(pathname || '/') : `/${String(pathname || '/')}`;
+  return BASE_PATH ? `${BASE_PATH}${normalized}` : normalized;
+};
+const apiPath = (pathname = '/') => appPath(`/api${pathname === '/' ? '' : pathname.startsWith('/') ? pathname : `/${pathname}`}`);
+
 const state = {
   activeTab: 'notes',
   searchQuery: '',
@@ -364,7 +371,7 @@ function renderFiles() {
         </div>
       </div>
       <div class="file-actions">
-        <a class="button-link" href="/api/files/${file.id}/download">Download</a>
+        <a class="button-link" href="${appPath(`/api/files/${file.id}/download`)}">Download</a>
         <button data-file-delete="${file.id}" type="button" class="danger ghost">Delete</button>
       </div>
     </article>
@@ -419,7 +426,7 @@ async function loadNotes() {
   state.notes.loading = true;
   renderNotes();
   try {
-    const data = await api(`/api/notes${state.searchQuery ? `?q=${encodeURIComponent(state.searchQuery)}` : ''}`);
+    const data = await api(apiPath(`/notes${state.searchQuery ? `?q=${encodeURIComponent(state.searchQuery)}` : ''}`));
     state.notes.items = data.data;
     if (state.notes.selectedId && !state.notes.items.some((item) => item.id === state.notes.selectedId)) {
       resetNoteForm();
@@ -434,7 +441,7 @@ async function loadSnippets() {
   state.snippets.loading = true;
   renderSnippets();
   try {
-    const data = await api(`/api/snippets${state.searchQuery ? `?q=${encodeURIComponent(state.searchQuery)}` : ''}`);
+    const data = await api(apiPath(`/snippets${state.searchQuery ? `?q=${encodeURIComponent(state.searchQuery)}` : ''}`));
     state.snippets.items = data.data;
     if (state.snippets.selectedId && !state.snippets.items.some((item) => item.id === state.snippets.selectedId)) {
       resetSnippetForm();
@@ -448,7 +455,7 @@ async function loadSnippets() {
 async function loadFiles() {
   state.files.loading = true;
   try {
-    const data = await api('/api/files');
+    const data = await api(apiPath('/files'));
     state.files.items = state.searchQuery
       ? data.data.filter((file) => file.originalName.toLowerCase().includes(state.searchQuery.toLowerCase()))
       : data.data;
@@ -464,7 +471,7 @@ async function loadGlobalResults() {
     renderGlobalResults();
     return;
   }
-  const data = await api(`/api/search?q=${encodeURIComponent(state.searchQuery.trim())}`);
+  const data = await api(apiPath(`/search?q=${encodeURIComponent(state.searchQuery.trim())}`));
   state.searchResults = data.data;
   renderGlobalResults();
 }
@@ -527,7 +534,7 @@ els.loginForm.addEventListener('submit', async (event) => {
   els.loginButton.disabled = true;
   els.loginError.textContent = '';
   try {
-    await api('/api/auth/login', { method: 'POST', body: JSON.stringify({ password: els.password.value }) });
+    await api(apiPath('/auth/login'), { method: 'POST', body: JSON.stringify({ password: els.password.value }) });
     setAuth(true);
     await refreshAll();
   } catch (error) {
@@ -538,7 +545,7 @@ els.loginForm.addEventListener('submit', async (event) => {
 });
 
 els.logoutButton.addEventListener('click', async () => {
-  await api('/api/auth/logout', { method: 'POST' });
+  await api(apiPath('/auth/logout'), { method: 'POST' });
   setAuth(false);
   els.password.value = '';
 });
@@ -614,7 +621,7 @@ els.noteForm.addEventListener('submit', async (event) => {
   try {
     const payload = { title: els.noteTitle.value, content: els.noteContent.value };
     const method = state.notes.selectedId ? 'PUT' : 'POST';
-    const url = state.notes.selectedId ? `/api/notes/${state.notes.selectedId}` : '/api/notes';
+    const url = state.notes.selectedId ? apiPath(`/notes/${state.notes.selectedId}`) : apiPath('/notes');
     const result = await api(url, { method, body: JSON.stringify(payload) });
     state.notes.selectedId = result.data.id;
     await loadNotes();
@@ -631,7 +638,7 @@ els.snippetForm.addEventListener('submit', async (event) => {
   try {
     const payload = { title: els.snippetTitle.value, content: els.snippetContent.value, language: getSnippetLanguageValue() };
     const method = state.snippets.selectedId ? 'PUT' : 'POST';
-    const url = state.snippets.selectedId ? `/api/snippets/${state.snippets.selectedId}` : '/api/snippets';
+    const url = state.snippets.selectedId ? apiPath(`/snippets/${state.snippets.selectedId}`) : apiPath('/snippets');
     const result = await api(url, { method, body: JSON.stringify(payload) });
     state.snippets.selectedId = result.data.id;
     await loadSnippets();
@@ -647,7 +654,7 @@ els.deleteNoteButton.addEventListener('click', async () => {
   if (!window.confirm('Delete this note? This cannot be undone.')) return;
   setStatus(els.noteSaveState, 'Deleting…');
   try {
-    await api(`/api/notes/${state.notes.selectedId}`, { method: 'DELETE' });
+    await api(apiPath(`/notes/${state.notes.selectedId}`), { method: 'DELETE' });
     await loadNotes();
     resetNoteForm();
     setStatus(els.noteSaveState, 'Deleted', 'success');
@@ -661,7 +668,7 @@ els.deleteSnippetButton.addEventListener('click', async () => {
   if (!window.confirm('Delete this snippet? This cannot be undone.')) return;
   setStatus(els.snippetSaveState, 'Deleting…');
   try {
-    await api(`/api/snippets/${state.snippets.selectedId}`, { method: 'DELETE' });
+    await api(apiPath(`/snippets/${state.snippets.selectedId}`), { method: 'DELETE' });
     await loadSnippets();
     resetSnippetForm();
     setStatus(els.snippetSaveState, 'Deleted', 'success');
@@ -725,7 +732,7 @@ els.filesList.addEventListener('click', async (event) => {
   if (!window.confirm('Delete this file from local storage?')) return;
   setStatus(els.fileSaveState, 'Deleting…');
   try {
-    await api(`/api/files/${button.dataset.fileDelete}`, { method: 'DELETE' });
+    await api(apiPath(`/files/${button.dataset.fileDelete}`), { method: 'DELETE' });
     await loadFiles();
     await loadGlobalResults();
     setStatus(els.fileSaveState, 'Deleted', 'success');
@@ -758,7 +765,7 @@ els.fileForm.addEventListener('submit', async (event) => {
   setStatus(els.fileSaveState, 'Uploading…');
   renderFiles();
   try {
-    const response = await api('/api/files', { method: 'POST', body: formData });
+    const response = await api(apiPath('/files'), { method: 'POST', body: formData });
     const count = response.data.length;
     els.fileStatus.textContent = `Uploaded ${count} file${count === 1 ? '' : 's'}.`;
     els.fileInput.value = '';
@@ -783,7 +790,7 @@ async function init() {
   renderFiles();
   setActiveTab('notes');
   try {
-    const status = await api('/api/auth/status');
+    const status = await api(apiPath('/auth/status'));
     const authenticated = status.data.authenticated;
     setAuth(authenticated);
     if (authenticated) await refreshAll();

@@ -1,6 +1,6 @@
 const { sendError } = require('../utils/http');
 
-function createAuth({ sessionCookie, appPassword, cookieSecure = false }) {
+function createAuth({ sessionCookie, appPassword, cookieSecure = false, cookiePath = '/' }) {
   function isAuthed(req) {
     return req.cookies[sessionCookie] === appPassword;
   }
@@ -19,13 +19,14 @@ function createAuth({ sessionCookie, appPassword, cookieSecure = false }) {
       httpOnly: true,
       sameSite: 'lax',
       secure: cookieSecure,
+      path: cookiePath,
       maxAge: 1000 * 60 * 60 * 24 * 14,
     });
     return res.json({ data: { authenticated: true } });
   }
 
   function logout(_req, res) {
-    res.clearCookie(sessionCookie);
+    res.clearCookie(sessionCookie, { path: cookiePath });
     return res.json({ data: { authenticated: false } });
   }
 

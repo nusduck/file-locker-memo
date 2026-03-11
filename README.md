@@ -26,15 +26,40 @@ A local-first workspace for private notes, code snippets, and files.
    - `cp .env.example .env`
 2. Set a password in `.env`:
    - `APP_PASSWORD=your-password`
-3. Install deps:
+3. Optional: set a base path when serving behind a subpath:
+   - `BASE_PATH=/kits`
+4. Install deps:
    - `npm install`
-4. Start the app:
+5. Start the app:
    - `npm start`
-5. Open:
-   - `http://localhost:3000`
+6. Open:
+   - root deployment: `http://localhost:3000`
+   - subpath deployment: `http://localhost:3000/kits`
+
+## Base path / subpath deployment
+The app now supports running either at the domain root or under a subpath such as `/kits`.
+
+Configuration:
+- default/root mode: omit `BASE_PATH` or set it to an empty string
+- subpath mode: set `BASE_PATH=/kits`
+
+What the app handles automatically when `BASE_PATH` is set:
+- HTML asset URLs (`/static/...`, `/vendor/...`)
+- client-side API requests
+- file download links
+- auth cookie path scoping
+- Express route mounting under the configured prefix
+
+Example:
+```env
+APP_PASSWORD=replace-me
+PORT=3000
+BASE_PATH=/kits
+```
 
 ## Test
 - `npm test`
+- includes a regression test that boots the app at `/kits` and verifies index rendering, static assets, auth, cookie path, and protected API access
 
 ## API shape
 Protected resource endpoints now return:

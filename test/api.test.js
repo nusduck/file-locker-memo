@@ -5,7 +5,7 @@ const os = require('os');
 const path = require('path');
 const { createApp } = require('../src/app');
 
-function makeServer() {
+function makeServer(options = {}) {
   const rootDir = path.resolve(__dirname, '..');
   const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'file-locker-memo-'));
   const { app, db } = createApp({
@@ -15,6 +15,7 @@ function makeServer() {
     dbPath: path.join(tempDir, 'data', 'app.db'),
     appPassword: 'test-password',
     port: 0,
+    ...options,
   });
   const server = app.listen(0);
   return { server, db, tempDir };
@@ -99,4 +100,41 @@ test('note and snippet CRUD use normalized envelopes', async (t) => {
   payload = await response.json();
   assert.equal(response.status, 404);
   assert.equal(payload.error.code, 'NOTE_NOT_FOUND');
+});
+
+test('serves app cleanly under a configured base path', async (t) => {
+  const { server, db } = makeServer({ basePath: '/kits/' });
+  t.after(() => {
+    server.close();
+    db.close();
+  });
+
+  const rootResponse = await request(server, '/', { redirect: 'manual' });
+  assert.equal(rootResponse.status, 302);
+  assert.equal(rootResponse.headers.get('location'), '/kits/');
+
+  const indexResponse = await request(server, '/kits/');
+  assert.equal(indexResponse.status, 200);
+  const html = await indexResponse.text();
+  assert.match(html, /window\.__APP_CONFIG__ = \{"basePath":"\/kits"\}/);
+  assert.match(html, /href="\/kits\/static\/favicon\.svg"/);
+  assert.match(html, /src="\/kits\/static\/app\.js"/);
+  assert.match(html, /href="\/kits\/vendor\/highlight\/styles\/github-dark\.min\.css"/);
+  assert.match(html, /src="\/kits\/vendor\/marked\/lib\/marked\.umd\.js"/);
+  assert.match(html, /src="\/kits\/static\/vendor\/highlight\.mjs"/);
+
+  const login = await request(server, '/kits/api/auth/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ password: 'test-password' }),
+  });
+  assert.equal(login.status, 200);
+  const cookie = login.headers.get('set-cookie');
+  assert.match(cookie, /Path=\/kits/);
+
+  const notes = await request(server, '/kits/api/notes', { headers: { Cookie: cookie } });
+  assert.equal(notes.status, 200);
+
+  const staticAsset = await request(server, '/kits/static/styles.css');
+  assert.equal(staticAsset.status, 200);
 });
