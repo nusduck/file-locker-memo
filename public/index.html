@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>File Locker Memo</title>
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
+    <link rel="stylesheet" href="/static/styles.css" />
+    <link rel="stylesheet" href="/static/vendor/highlight/styles/github-dark.min.css" />
+  </head>
+  <body>
+    <div id="app">
+      <section id="login-view" class="center-card hidden">
+        <div class="auth-shell">
+          <div class="auth-copy">
+            <span class="eyebrow">Local-first workspace</span>
+            <h1>File Locker Memo</h1>
+            <p class="lede">One calm place for notes, snippets, and files behind a single shared password.</p>
+            <ul class="auth-points">
+              <li>Markdown notes for daily capture and drafts</li>
+              <li>Snippets for code, commands, and quick transfer text</li>
+              <li>Local file storage for screenshots, PDFs, and docs</li>
+            </ul>
+          </div>
+          <div class="card auth-card">
+            <h2>Unlock your locker</h2>
+            <p class="muted">Use the shared password to open this workspace.</p>
+            <form id="login-form" class="stack gap-md">
+              <label class="field stack gap-xs">
+                <span class="field-label">Shared password</span>
+                <input id="password" name="password" type="password" placeholder="Shared password" required />
+              </label>
+              <button id="login-button" type="submit">Unlock workspace</button>
+            </form>
+            <p id="login-error" class="error" role="alert"></p>
+          </div>
+        </div>
+      </section>
+
+      <section id="dashboard-view" class="hidden">
+        <header class="topbar surface surface--topbar">
+          <div class="topbar-main">
+            <div>
+              <span class="eyebrow">Trusted personal locker</span>
+              <h1>File Locker Memo</h1>
+              <p class="muted">Notes first. Snippets and files close at hand. Everything stays local.</p>
+            </div>
+            <div class="search-shell">
+              <label class="search-label" for="global-search">Search the whole locker</label>
+              <input id="global-search" type="search" placeholder="Search notes, snippets, and files" />
+              <p id="search-hint" class="search-hint muted">Results appear across all tabs. Clear search to return to the active workspace.</p>
+            </div>
+          </div>
+          <div class="topbar-side">
+            <div class="status-chip">
+              <span>Current tab</span>
+              <strong id="current-tab-label">Notes</strong>
+            </div>
+            <button id="primary-action-button" type="button">New note</button>
+            <button id="logout-button" type="button" class="secondary">Logout</button>
+          </div>
+        </header>
+
+        <nav class="tabs" aria-label="Workspace sections">
+          <button class="tab-button active" data-tab="notes" type="button">Notes</button>
+          <button class="tab-button" data-tab="snippets" type="button">Snippets</button>
+          <button class="tab-button" data-tab="files" type="button">Files</button>
+        </nav>
+
+        <section id="global-results" class="surface hidden"></section>
+
+        <main>
+          <section id="notes-tab" class="tab-panel active">
+            <div class="workspace-grid">
+              <aside class="surface list-pane">
+                <div class="section-heading">
+                  <div>
+                    <h2>Notes</h2>
+                    <p class="muted">Capture drafts, meeting notes, and quick thoughts.</p>
+                  </div>
+                  <button id="new-note-button" type="button" class="secondary">New note</button>
+                </div>
+                <div class="list-summary" aria-label="Notes summary">
+                  <div>
+                    <strong id="notes-count">0</strong>
+                    <span>Total notes</span>
+                  </div>
+                  <div>
+                    <strong id="notes-selection-label">Fresh draft</strong>
+                    <span>Current focus</span>
+                  </div>
+                </div>
+                <div id="notes-list-state" class="inline-state hidden"></div>
+                <div id="notes-empty" class="empty-state hidden"></div>
+                <div id="notes-list" class="item-list"></div>
+              </aside>
+
+              <section class="surface detail-pane">
+                <div class="section-heading section-heading--detail">
+                  <div>
+                    <h2 id="note-editor-title">New note</h2>
+                    <p id="note-editor-meta" class="muted">Start with a title, then write in markdown or plain text.</p>
+                  </div>
+                  <div id="note-save-state" class="status-pill">Ready</div>
+                </div>
+                <form id="note-form" class="stack gap-md editor-form">
+                  <label class="field stack gap-xs">
+                    <span class="field-label">Title</span>
+                    <input id="note-title" placeholder="Note title" required />
+                  </label>
+                  <label class="field stack gap-xs">
+                    <span class="field-label">Content</span>
+                    <textarea id="note-content" rows="12" placeholder="Write markdown or plain text"></textarea>
+                  </label>
+                  <div class="inline-actions split-actions">
+                    <div class="inline-actions">
+                      <button id="save-note-button" type="submit">Save note</button>
+                      <button id="delete-note-button" type="button" class="danger ghost hidden">Delete</button>
+                    </div>
+                    <p class="helper-text">Preview updates as you type.</p>
+                  </div>
+                </form>
+                <div class="preview-panel">
+                  <div class="preview-header">
+                    <span>Preview</span>
+                    <span class="muted">Markdown rendering stays in the browser.</span>
+                  </div>
+                  <div id="note-preview" class="preview-body prose muted">Your note preview will appear here.</div>
+                </div>
+              </section>
+            </div>
+          </section>
+
+          <section id="snippets-tab" class="tab-panel">
+            <div class="workspace-grid">
+              <aside class="surface list-pane">
+                <div class="section-heading">
+                  <div>
+                    <h2>Snippets</h2>
+                    <p class="muted">Keep code, commands, config blocks, and transfer text easy to grab.</p>
+                  </div>
+                  <button id="new-snippet-button" type="button" class="secondary">New snippet</button>
+                </div>
+                <div class="list-summary" aria-label="Snippets summary">
+                  <div>
+                    <strong id="snippets-count">0</strong>
+                    <span>Total snippets</span>
+                  </div>
+                  <div>
+                    <strong id="snippets-selection-label">Ready to write</strong>
+                    <span>Current focus</span>
+                  </div>
+                </div>
+                <div id="snippets-list-state" class="inline-state hidden"></div>
+                <div id="snippets-empty" class="empty-state hidden"></div>
+                <div id="snippets-list" class="item-list"></div>
+              </aside>
+
+              <section class="surface detail-pane">
+                <div class="section-heading section-heading--detail">
+                  <div>
+                    <h2 id="snippet-editor-title">New snippet</h2>
+                    <p id="snippet-editor-meta" class="muted">Useful for bash commands, JSON payloads, config blocks, and quick copy-paste flows.</p>
+                  </div>
+                  <div id="snippet-save-state" class="status-pill">Ready</div>
+                </div>
+                <form id="snippet-form" class="stack gap-md editor-form">
+                  <div class="editor-meta-grid">
+                    <label class="field stack gap-xs editor-meta-grid__title">
+                      <span class="field-label">Title</span>
+                      <input id="snippet-title" placeholder="Snippet title" required />
+                    </label>
+                    <label class="field stack gap-xs editor-meta-grid__language">
+                      <span class="field-label">Language</span>
+                      <select id="snippet-language">
+                        <option value="">Plain text</option>
+                        <option value="bash">Bash / Shell</option>
+                        <option value="javascript">JavaScript</option>
+                        <option value="typescript">TypeScript</option>
+                        <option value="json">JSON</option>
+                        <option value="html">HTML</option>
+                        <option value="css">CSS</option>
+                        <option value="markdown">Markdown</option>
+                        <option value="python">Python</option>
+                        <option value="sql">SQL</option>
+                        <option value="yaml">YAML</option>
+                        <option value="xml">XML</option>
+                        <option value="other">Other…</option>
+                      </select>
+                    </label>
+                    <label id="snippet-language-custom-field" class="field stack gap-xs hidden editor-meta-grid__custom">
+                      <span class="field-label">Custom language</span>
+                      <input id="snippet-language-custom" placeholder="For example nginx, diff, dockerfile" />
+                    </label>
+                  </div>
+                  <label class="field stack gap-xs">
+                    <span class="field-label">Content</span>
+                    <textarea id="snippet-content" rows="12" placeholder="Paste code or text"></textarea>
+                  </label>
+                  <div class="inline-actions split-actions">
+                    <div class="inline-actions">
+                      <button id="save-snippet-button" type="submit">Save snippet</button>
+                      <button id="copy-snippet-button" type="button" class="secondary">Copy content</button>
+                      <button id="delete-snippet-button" type="button" class="danger ghost hidden">Delete</button>
+                    </div>
+                    <p class="helper-text">Choose a preset, or switch to Other for a custom language tag.</p>
+                  </div>
+                </form>
+                <div class="preview-panel">
+                  <div class="preview-header">
+                    <span>Preview</span>
+                    <span class="muted">Syntax highlighting runs in the browser.</span>
+                  </div>
+                  <pre class="preview-body code-block"><code id="snippet-preview" class="hljs"></code></pre>
+                </div>
+              </section>
+            </div>
+          </section>
+
+          <section id="files-tab" class="tab-panel">
+            <div class="workspace-grid workspace-grid--files">
+              <section class="surface detail-pane detail-pane--wide">
+                <div class="section-heading section-heading--detail">
+                  <div>
+                    <h2>Files</h2>
+                    <p class="muted">A lightweight drop zone for screenshots, PDFs, archives, and everyday working files.</p>
+                  </div>
+                  <div id="file-save-state" class="status-pill">Ready</div>
+                </div>
+                <form id="file-form" class="stack gap-md">
+                  <label id="dropzone" class="dropzone">
+                    <input id="file-input" type="file" multiple />
+                    <span class="dropzone-title">Drop files here or click to choose</span>
+                    <span class="dropzone-copy muted">Uploads stay on local disk. You can add up to 20 files at once.</span>
+                  </label>
+                  <div class="inline-actions split-actions">
+                    <button id="upload-button" type="submit">Upload files</button>
+                    <p id="file-status" class="helper-text">No upload in progress.</p>
+                  </div>
+                </form>
+                <div class="list-summary list-summary--wide" aria-label="Files summary">
+                  <div>
+                    <strong id="files-count">0</strong>
+                    <span>Stored files</span>
+                  </div>
+                  <div>
+                    <strong id="files-selection-label">Nothing queued</strong>
+                    <span>Upload focus</span>
+                  </div>
+                </div>
+                <div id="file-selection" class="selection-strip hidden" aria-live="polite"></div>
+                <div id="files-empty" class="empty-state hidden"></div>
+                <div id="files-list" class="file-table"></div>
+              </section>
+            </div>
+          </section>
+        </main>
+      </section>
+    </div>
+
+    <script src="/static/vendor/marked/lib/marked.umd.js"></script>
+    <script type="module" src="/static/vendor/highlight.mjs"></script>
+    <script src="/static/app.js"></script>
+  </body>
+</html>

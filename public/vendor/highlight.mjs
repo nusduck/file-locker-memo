@@ -1,0 +1,38 @@
+import hljs from '/static/vendor/highlight/es/core.js';
+import javascript from '/static/vendor/highlight/es/languages/javascript.js';
+import typescript from '/static/vendor/highlight/es/languages/typescript.js';
+import json from '/static/vendor/highlight/es/languages/json.js';
+import bash from '/static/vendor/highlight/es/languages/bash.js';
+import shell from '/static/vendor/highlight/es/languages/shell.js';
+import xml from '/static/vendor/highlight/es/languages/xml.js';
+import css from '/static/vendor/highlight/es/languages/css.js';
+import markdown from '/static/vendor/highlight/es/languages/markdown.js';
+import yaml from '/static/vendor/highlight/es/languages/yaml.js';
+import sql from '/static/vendor/highlight/es/languages/sql.js';
+import plaintext from '/static/vendor/highlight/es/languages/plaintext.js';
+import diff from '/static/vendor/highlight/es/languages/diff.js';
+import ini from '/static/vendor/highlight/es/languages/ini.js';
+
+hljs.registerLanguage('javascript', javascript);
+hljs.registerLanguage('js', javascript);
+hljs.registerLanguage('typescript', typescript);
+hljs.registerLanguage('ts', typescript);
+hljs.registerLanguage('json', json);
+hljs.registerLanguage('bash', bash);
+hljs.registerLanguage('shell', shell);
+hljs.registerLanguage('sh', shell);
+hljs.registerLanguage('xml', xml);
+hljs.registerLanguage('html', xml);
+hljs.registerLanguage('css', css);
+hljs.registerLanguage('markdown', markdown);
+hljs.registerLanguage('md', markdown);
+hljs.registerLanguage('yaml', yaml);
+hljs.registerLanguage('yml', yaml);
+hljs.registerLanguage('sql', sql);
+hljs.registerLanguage('plaintext', plaintext);
+hljs.registerLanguage('text', plaintext);
+hljs.registerLanguage('diff', diff);
+hljs.registerLanguage('ini', ini);
+
+window.hljs = hljs;
+window.dispatchEvent(new Event('hljs-ready'));

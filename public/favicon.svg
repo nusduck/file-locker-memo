@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="File Locker Memo favicon">
+  <defs>
+    <linearGradient id="bg" x1="12" y1="8" x2="52" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#9bb9ff" />
+      <stop offset="1" stop-color="#5d88ff" />
+    </linearGradient>
+  </defs>
+  <rect x="6" y="8" width="52" height="48" rx="14" fill="#101827" />
+  <path d="M18 20.5a6.5 6.5 0 0 1 6.5-6.5h7.8c2 0 3.9.8 5.3 2.2l3.2 3.2c1.4 1.4 3.3 2.1 5.2 2.1h.5A5.5 5.5 0 0 1 52 27v15.5A7.5 7.5 0 0 1 44.5 50h-20A6.5 6.5 0 0 1 18 43.5v-23Z" fill="url(#bg)" />
+  <path d="M23 30.5h18M23 36.5h18M23 42.5h12" stroke="#f3f7ff" stroke-linecap="round" stroke-width="3.2" />
+</svg>

@@ -1,0 +1,32 @@
+# dependencies
+node_modules/
+
+# environment / secrets
+.env
+.env.*
+!.env.example
+cookies.txt
+
+# runtime data
+/data/*.db
+/data/*.db-shm
+/data/*.db-wal
+/data/uploads/
+/uploads/
+app.log
+*.log
+
+# local tooling artifacts
+.prose/
+*.prose
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# test/runtime scratch
+coverage/
+.tmp/
+tmp/
